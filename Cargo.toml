@@ -1,3 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["bin", "lib"]
+members = ["bin", "lib", "example", "mcxa-pkc-romapi"]
+
+[profile.release]
+debug = true
+lto = true
