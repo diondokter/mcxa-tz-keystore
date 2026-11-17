@@ -85,9 +85,59 @@ impl McuxClRandomDescriptor {
 }
 pub type McuxClRandomContext = *mut McuxClRandomDescriptor;
 
-#[repr(transparent)]
-pub struct McuxClRandomModeDescriptor([u32; 5]);
-pub type McuxClRandomMode = *mut McuxClRandomModeDescriptor;
+/**
+ * @brief Random operation mode descriptor structure
+ *
+ * This structure is used to store all information needed in the top level Random DRBG functions,
+ * determines which mode the DRBG shall be operated in (normal, test or patch mode) and specifies
+ * pointers to functions implementing the DRBG in the chosen operation mode.
+ */
+#[derive(Debug)]
+ struct mcuxClRandom_OperationModeDescriptor_t {
+    /* Function pointers for DRBG functions */
+    ///< Function to be called for DRBG instantiation depending on the chosen operationMode
+    initFunction: fn(),
+    ///< Function to be called for DRBG reseeding depending on the chosen operationMode
+    reseedFunction: fn(),
+    ///< Function to be called for DRBG random number generation depending on the chosen operationMode
+    generateFunction: fn(),
+    ///< Function to be called for DRBG self testing depending on the chosen operationMode
+    selftestFunction: fn(),
+    /* Protection tokens for DRBG functions */
+    ///< Protection token of DRBG init function
+    protectionTokenInitFunction: u32,
+    ///< Protection token of DRBG reseed function
+    protectionTokenReseedFunction: u32,
+    ///< Protection token of DRBG generate function
+    protectionTokenGenerateFunction: u32,
+    ///< Protection token of DRBG selftest function
+    protectionTokenSelftestFunction: u32,
+
+    /* Operation mode definition */
+    ///< operationMode
+    operationMode: u32,
+}
+
+/**
+ * @brief Random mode descriptor structure
+ *
+ * This structure stores all information needed to operate a DRBG in the chosen mode.
+ */
+#[derive(Debug)]
+#[repr(C)]
+pub struct McuxClRandomModeDescriptor {
+    ///< pointer to top level information about the DRBG mode operated in (NORMALMODE, TESTMODE, PATCHMODE)
+    p_operation_mode: &'static mcuxClRandom_OperationModeDescriptor_t,
+    ///< pointer to DRBG specific information depending on the chosen mode
+    p_drbg_mode: *const c_void,
+    ///< auxiliary parameter depending on the chosen mode                              
+    aux_param: *mut u32,
+    ///< size of context                     
+    context_size: u32,
+    ///< supported security strength of DRBG                                 
+    security_strength: u16,
+}
+pub type McuxClRandomMode = *const McuxClRandomModeDescriptor;
 
 #[repr(transparent)]
 struct SessionStatus(u64);

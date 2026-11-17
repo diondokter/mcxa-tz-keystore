@@ -1,7 +1,7 @@
 #![no_std]
 #![no_main]
 
-use core::{ffi::c_void, ptr::null_mut};
+use core::{ffi::c_void, ptr::{null, null_mut}};
 
 use defmt_rtt as _;
 use embassy_executor::Spawner;
@@ -26,7 +26,9 @@ async fn main(_spawner: Spawner) {
     let mut crc = hal::crc::Crc::new_ccitt_zero(p.CRC0);
     let mut glikey = hal::glikey::Glikey::new(p.GLIKEY0).unwrap();
     pkc_power_down_wakeup_init(&mut glikey);
-    mldsa87_pure_keygen_sign_verify_example(&mut trng, &mut sgi, &mut crc).unwrap();
+    if let Err(e) = mldsa87_pure_keygen_sign_verify_example(&mut trng, &mut sgi, &mut crc) {
+        defmt::error!("{}", defmt::Debug2Format(&e));
+    }
 
     let mut red = Output::new(p.P2_14, Level::High, DriveStrength::Normal, SlewRate::Fast);
     let mut green = Output::new(p.P2_22, Level::High, DriveStrength::Normal, SlewRate::Fast);
@@ -134,6 +136,8 @@ fn mldsa87_pure_keygen_sign_verify_example(
         /* Initialize the RNG context and Initialize the PRNG */
         let mut context = mcxa_pkc_romapi::McuxClRandomDescriptor::new();
         let rng_ctx: mcxa_pkc_romapi::McuxClRandomContext = &raw mut context;
+
+        defmt::info!("mode: {}", defmt::Debug2Format(&*mcxa_pkc_romapi::MCUX_CL_RANDOM_MODES_MODE_CTR_DRBG_AES256_DRG3));
 
         /* Initialize the RNG context */
         mcxa_pkc_romapi::mcux_cl_random_init(
