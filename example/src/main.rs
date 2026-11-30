@@ -1,7 +1,7 @@
 #![no_std]
 #![no_main]
 
-use core::{ffi::c_void, ptr::{null, null_mut}};
+use core::{ffi::c_void, ptr::null_mut};
 
 use defmt_rtt as _;
 use embassy_executor::Spawner;
@@ -20,6 +20,8 @@ use panic_probe as _;
 #[embassy_executor::main]
 async fn main(_spawner: Spawner) {
     let p = hal::init(hal::config::Config::default());
+
+    defmt::info!("tz test: {}", mcxa_tz_keystore::test(5));
 
     let mut trng = hal::trng::Trng::new_blocking(p.TRNG0, Default::default());
     let mut sgi = hal::sgi::Sgi::new_blocking(p.SGI0).unwrap();
@@ -137,7 +139,10 @@ fn mldsa87_pure_keygen_sign_verify_example(
         let mut context = mcxa_pkc_romapi::McuxClRandomDescriptor::new();
         let rng_ctx: mcxa_pkc_romapi::McuxClRandomContext = &raw mut context;
 
-        defmt::info!("mode: {}", defmt::Debug2Format(&*mcxa_pkc_romapi::MCUX_CL_RANDOM_MODES_MODE_CTR_DRBG_AES256_DRG3));
+        defmt::info!(
+            "mode: {}",
+            defmt::Debug2Format(&*mcxa_pkc_romapi::MCUX_CL_RANDOM_MODES_MODE_CTR_DRBG_AES256_DRG3)
+        );
 
         /* Initialize the RNG context */
         mcxa_pkc_romapi::mcux_cl_random_init(

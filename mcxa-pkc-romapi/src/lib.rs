@@ -44,17 +44,17 @@ type McuxKeyGeneration = *const core::ffi::c_void;
 /**
  * @brief ECDSA Key generation algorithm
  */
-const MCUX_CL_KEY_GENERATION_ECDSA: McuxKeyGeneration = 0x11007204 as _;
+pub const MCUX_CL_KEY_GENERATION_ECDSA: McuxKeyGeneration = 0x11007204 as _;
 /**
  * @brief ML-DSA-87 Key generation algorithm
  */
-const MCUX_CL_KEY_KEY_GENERATION_ML_DSA87: McuxKeyGeneration = 0x110072b0 as _;
+pub const MCUX_CL_KEY_KEY_GENERATION_ML_DSA87: McuxKeyGeneration = 0x110072b0 as _;
 
 type McuxClSignatureMode = *const core::ffi::c_void;
 /**
  * @brief Opaque ECDSA mode descriptor. Cannot be pulled from ROM/IFR.
  */
-static MCUX_CL_SIGNATURE_MODE_DESCRIPTOR_ECDSA: [u32; 5] = [
+pub static MCUX_CL_SIGNATURE_MODE_DESCRIPTOR_ECDSA: [u32; 5] = [
     0x1100c629, /* mcuxClEcc_ECDSA_GenerateSignature */
     0x3CCA,     /* MCUX_CSSL_FP_FUNCID_mcuxClEcc_ECDSA_GenerateSignature */
     0x130314d5, /* mcuxClEcc_ECDSA_VerifySignature */
@@ -64,7 +64,7 @@ static MCUX_CL_SIGNATURE_MODE_DESCRIPTOR_ECDSA: [u32; 5] = [
 /**
  * @brief ECDSA Signature mode
  */
-const MCUX_CL_SIGNATURE_MODE_ECDSA: McuxClSignatureMode =
+pub const MCUX_CL_SIGNATURE_MODE_ECDSA: McuxClSignatureMode =
     (&raw const MCUX_CL_SIGNATURE_MODE_DESCRIPTOR_ECDSA) as McuxClSignatureMode;
 
 #[repr(transparent)]
@@ -93,29 +93,30 @@ pub type McuxClRandomContext = *mut McuxClRandomDescriptor;
  * pointers to functions implementing the DRBG in the chosen operation mode.
  */
 #[derive(Debug)]
- struct mcuxClRandom_OperationModeDescriptor_t {
+#[allow(unused)]
+ struct McuxClRandomOperationModeDescriptor {
     /* Function pointers for DRBG functions */
     ///< Function to be called for DRBG instantiation depending on the chosen operationMode
-    initFunction: fn(),
+    init_function: fn(),
     ///< Function to be called for DRBG reseeding depending on the chosen operationMode
-    reseedFunction: fn(),
+    reseed_function: fn(),
     ///< Function to be called for DRBG random number generation depending on the chosen operationMode
-    generateFunction: fn(),
+    generate_function: fn(),
     ///< Function to be called for DRBG self testing depending on the chosen operationMode
-    selftestFunction: fn(),
+    selftest_function: fn(),
     /* Protection tokens for DRBG functions */
     ///< Protection token of DRBG init function
-    protectionTokenInitFunction: u32,
+    protection_token_init_function: u32,
     ///< Protection token of DRBG reseed function
-    protectionTokenReseedFunction: u32,
+    protection_token_reseed_function: u32,
     ///< Protection token of DRBG generate function
-    protectionTokenGenerateFunction: u32,
+    protection_token_generate_function: u32,
     ///< Protection token of DRBG selftest function
-    protectionTokenSelftestFunction: u32,
+    protection_token_selftest_function: u32,
 
     /* Operation mode definition */
     ///< operationMode
-    operationMode: u32,
+    operation_mode: u32,
 }
 
 /**
@@ -127,7 +128,7 @@ pub type McuxClRandomContext = *mut McuxClRandomDescriptor;
 #[repr(C)]
 pub struct McuxClRandomModeDescriptor {
     ///< pointer to top level information about the DRBG mode operated in (NORMALMODE, TESTMODE, PATCHMODE)
-    p_operation_mode: &'static mcuxClRandom_OperationModeDescriptor_t,
+    p_operation_mode: &'static McuxClRandomOperationModeDescriptor,
     ///< pointer to DRBG specific information depending on the chosen mode
     p_drbg_mode: *const c_void,
     ///< auxiliary parameter depending on the chosen mode                              
